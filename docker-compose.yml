@@ -1,0 +1,34 @@
+# docker-compose.yml
+# Version of the Docker Compose file format. '3.8' is a good modern choice.
+version: '3.8'
+
+# Define the services (containers) that make up your application.
+services:
+  # The name of our service. You can call this whatever you like.
+  mcp-gmail-client:
+    # 'build: .' tells Docker Compose to build the image from the Dockerfile
+    # located in the current directory.
+    build: .
+    image: pop3_gmail_mcp
+
+
+    # Define the command to run when the container starts.
+    # This overrides the CMD in the Dockerfile for clarity and ensures the port matches.
+    # It runs the main.py script, tells it to start the server, and listens on port 8087.
+    command: python main.py run-mcp-server --port 8087
+
+    # Set a restart policy. 'unless-stopped' will restart the container automatically
+    # if it crashes, but not if you manually stop it.
+    restart: unless-stopped
+
+    # Load environment variables from a file named '.env' in the same directory.
+    # This is the recommended way to handle sensitive data like passwords.
+    env_file:
+      - .env
+
+    # Map ports from the host machine to the container.
+    # Format: "HOST_PORT:CONTAINER_PORT"
+    # This makes the server running on port 8087 inside the container
+    # accessible on port 8087 on your local machine.
+    ports:
+      - "9087:8087"
